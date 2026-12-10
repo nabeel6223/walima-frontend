@@ -22,6 +22,7 @@ Edit **public/wedding.config.json**. This is loaded at runtime, so the deployed 
 - Set `venue.mapQuery` to the full real address or precise latitude/longitude; the sample map location is illustrative. Directions open Google Maps in a new tab.
 - Set `venue.note` to guest information, or an empty string to hide its copy.
 - Change the six `theme` colors to personalize the palette.
+- Set `animations.enabled` to `false` to disable entrance and scroll animations. `durationMs` controls the reveal duration (200–1600ms); `staggerMs` controls the hero sequence spacing (0–200ms). System reduced-motion preferences always take priority, including changes made while the page is open. Scroll reveals play once per visit and observers are cleaned up on unmount.
 - All guest-facing invitation copy is in the config. Basic accessibility labels and fallback/error messages are in `src/main.jsx`.
 
 Google Fonts are used with local Georgia and sans-serif fallbacks. No guest media is collected or stored yet. The album section is an informational placeholder, not an upload control.

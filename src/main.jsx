@@ -23,6 +23,44 @@ function saveCalendar(c) {
 
 function App({ config: c }) {
   useEffect(() => { document.title = c.siteTitle; document.documentElement.lang = c.language; Object.entries(c.theme).forEach(([key, value]) => document.documentElement.style.setProperty(`--${key}`, value)); }, [c]);
+  useEffect(() => {
+    const root = document.documentElement;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const duration = Math.min(1600, Math.max(200, Number(c.animations?.durationMs) || 900));
+    const stagger = Math.min(200, Math.max(0, Number(c.animations?.staggerMs) || 0));
+    root.style.setProperty('--motion-duration', `${duration}ms`);
+    root.style.setProperty('--motion-stagger', `${stagger}ms`);
+    const targets = [...document.querySelectorAll('.section > *, .families > div, .event-details > div, footer > *')];
+    let observer;
+    const reset = () => {
+      observer?.disconnect();
+      delete root.dataset.motion;
+      targets.forEach(node => node.classList.remove('reveal-pending', 'is-revealed'));
+    };
+    const setup = () => {
+      reset();
+      if (c.animations?.enabled === false || preference.matches) return;
+      root.dataset.motion = 'enabled';
+      if (!('IntersectionObserver' in window)) return;
+      observer = new IntersectionObserver(entries => {
+        entries.forEach(({ target, isIntersecting }) => {
+          if (!isIntersecting) return;
+          target.classList.add('is-revealed');
+          target.classList.remove('reveal-pending');
+          observer.unobserve(target);
+        });
+      }, { threshold: 0, rootMargin: '0px 0px -24px 0px' });
+      targets.forEach(node => {
+        // Keep deep links and content already on screen immediately readable.
+        if (node.getBoundingClientRect().top < window.innerHeight - 24) return;
+        node.classList.add('reveal-pending');
+        observer.observe(node);
+      });
+    };
+    setup();
+    preference.addEventListener('change', setup);
+    return () => { reset(); preference.removeEventListener('change', setup); };
+  }, [c]);
   const date = new Date(c.event.start);
   const dateFormat = options => new Intl.DateTimeFormat(c.event.locale, { timeZone: c.event.timeZone, ...options }).format(date);
   const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.venue.mapQuery)}`;

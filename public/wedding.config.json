@@ -1,5 +1,6 @@
 {
   "isDemo": true,
+  "animations": { "enabled": true, "durationMs": 900, "staggerMs": 100 },
   "siteTitle": "Ayaan & Inaya · Walima",
   "language": "en",
   "monogram": "A & I",

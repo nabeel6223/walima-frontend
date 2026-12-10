@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
+import { venueMapUrl } from './location.js';
 
 function Ornament({ small = false }) {
   return <svg className={small ? 'ornament small' : 'ornament'} viewBox="0 0 240 40" fill="none" aria-hidden="true"><path d="M0 20h73m94 0h73M80 20c18 0 25-18 40-18-5 8-5 14 0 18 5-4 5-10 0-18 15 0 22 18 40 18-18 0-25 18-40 18 5-8 5-14 0-18-5 4-5 10 0 18-15 0-22-18-40-18Z" stroke="currentColor"/><path d="m120 13 7 7-7 7-7-7Z" fill="currentColor"/></svg>;
@@ -63,7 +64,7 @@ function App({ config: c }) {
   }, [c]);
   const date = new Date(c.event.start);
   const dateFormat = options => new Intl.DateTimeFormat(c.event.locale, { timeZone: c.event.timeZone, ...options }).format(date);
-  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.venue.mapQuery)}`;
+  const maps = venueMapUrl(c.venue);
   return <>
     <a className="skip" href="#celebration">Skip to celebration details</a>
     {c.isDemo && <div className="demo-note">Sample invitation · Personalize your details in wedding.config.json</div>}
@@ -75,7 +76,7 @@ function App({ config: c }) {
         <span className="vertical-note">A BEAUTIFUL BEGINNING</span><span className="hero-bottom">LOVE · LAUGHTER · HAPPILY EVER AFTER</span>
       </section>
       <section className="celebration section" id="celebration"><p className="eyebrow">{c.event.eyebrow}</p><h2>{c.event.title}</h2><Ornament small/><p className="section-intro">{c.event.description}</p><div className="families"><div><p className="eyebrow">The groom</p><h3>{c.groom.fullName}</h3><p className="relation">{c.groom.relation}</p><p>{c.groom.parents.map((name, i) => <React.Fragment key={name}>{i > 0 && <><br/><span className="parent-and">&</span><br/></>}{name}</React.Fragment>)}</p></div><span className="family-flower" aria-hidden="true">✧</span><div><p className="eyebrow">The bride</p><h3>{c.bride.fullName}</h3><p className="relation">{c.bride.relation}</p><p>{c.bride.parents.map((name, i) => <React.Fragment key={name}>{i > 0 && <><br/><span className="parent-and">&</span><br/></>}{name}</React.Fragment>)}</p></div></div><div className="event-details"><div><CalendarIcon/><p className="eyebrow">{c.event.dateLabel}</p><h3>{dateFormat({ day: 'numeric', month: 'long', year: 'numeric' })}</h3><p>{dateFormat({ weekday: 'long' })}</p></div><div><span className="detail-symbol" aria-hidden="true">◷</span><p className="eyebrow">{c.event.timeHeading}</p><h3>{c.event.timeLabel}</h3><p>{c.event.dressCode}</p></div></div><button className="button outline" onClick={() => saveCalendar(c)}><CalendarIcon/>{c.event.calendarLabel}</button></section>
-      <section className="venue section" id="venue"><div className="venue-copy"><p className="eyebrow">{c.venue.eyebrow}</p><h2>{c.venue.title}</h2><Ornament small/><h3>{c.venue.name}</h3><p className="room">{c.venue.room}</p><address>{c.venue.addressLines.map(line => <React.Fragment key={line}>{line}<br/></React.Fragment>)}</address><a className="button wine" href={maps} target="_blank" rel="noreferrer"><PinIcon/>{c.venue.directionsLabel}</a><p className="venue-note">{c.venue.note}</p></div><div className="venue-art"><Arch/><div className="venue-art-inner"><div className="star-pattern"/><PinIcon/><p className="eyebrow">{c.venue.room}</p><h3>{c.venue.name}</h3><div className="art-line"/><p>{c.venue.addressLines.at(-1)}</p><a href={maps} target="_blank" rel="noreferrer">{c.venue.directionsLabel}</a></div></div></section>
+      <section className="venue section" id="venue"><div className="venue-copy"><p className="eyebrow">{c.venue.eyebrow}</p><h2>{c.venue.title}</h2><Ornament small/><h3>{c.venue.name}</h3><p className="room">{c.venue.room}</p><address>{c.venue.addressLines.map(line => <React.Fragment key={line}>{line}<br/></React.Fragment>)}</address><a className="button wine" href={maps ?? undefined} role="link" aria-disabled={!maps} target="_blank" rel="noreferrer"><PinIcon/>{c.venue.directionsLabel}</a><p className="venue-note">{c.venue.note}</p></div><div className="venue-art"><Arch/><div className="venue-art-inner"><div className="star-pattern"/><PinIcon/><p className="eyebrow">{c.venue.room}</p><h3>{c.venue.name}</h3><div className="art-line"/><p>{c.venue.addressLines.at(-1)}</p><a href={maps ?? undefined} role="link" aria-disabled={!maps} target="_blank" rel="noreferrer">{c.venue.directionsLabel}</a></div></div></section>
       <section className="memories section" id="memories"><div className="memory-icon" aria-hidden="true"><svg viewBox="0 0 50 45" fill="none"><rect x="5" y="10" width="40" height="29" rx="3"/><path d="m15 10 3-6h14l3 6"/><circle cx="25" cy="24" r="8"/><path d="M37 16h2"/></svg></div><p className="eyebrow">{c.memories.eyebrow}</p><h2>{c.memories.title}</h2><p className="section-intro">{c.memories.description}</p><span className="coming-soon">{c.memories.status}</span></section>
     </main><footer><Ornament/><p>{c.footer.message}</p><span>{c.footer.signOff}</span><h2>{c.groom.name} <i>&</i> {c.bride.name}</h2><small>{c.footer.copyright}</small></footer>
   </>;

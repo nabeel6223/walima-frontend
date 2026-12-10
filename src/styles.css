@@ -35,3 +35,4 @@
   .memories:hover .memory-icon{transform:rotate(-5deg);border-color:var(--gold)}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.button{transition:none}.button:hover{transform:none}.reveal-pending{opacity:1;transform:none}}
+a[aria-disabled="true"]{opacity:.55;cursor:not-allowed;transform:none}

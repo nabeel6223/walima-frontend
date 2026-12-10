@@ -1,10 +1,13 @@
 {
   "isDemo": true,
-  "animations": { "enabled": true, "durationMs": 900, "staggerMs": 100 },
-  "siteTitle": "Ayaan & Inaya · Walima",
+  "siteTitle": "Nabeel & Saniya · Walima",
   "language": "en",
-  "monogram": "A & I",
-  "navigation": { "celebration": "The celebration", "venue": "The venue", "memories": "Our memories" },
+  "monogram": "N & S",
+  "navigation": {
+    "celebration": "The celebration",
+    "venue": "The venue",
+    "memories": "Our memories"
+  },
   "hero": {
     "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
     "invocation": "In the name of Allah, the Most Gracious, the Most Merciful",
@@ -13,14 +16,24 @@
     "message": "An evening of love, blessings & beautiful beginnings.",
     "button": "Explore the celebration"
   },
-  "groom": { "name": "Ayaan", "fullName": "Ayaan Ahmed", "relation": "Beloved son of", "parents": ["Mr. Imran Ahmed", "Mrs. Sana Ahmed"] },
-  "bride": { "name": "Inaya", "fullName": "Inaya Khan", "relation": "Beloved daughter of", "parents": ["Mr. Farhan Khan", "Mrs. Ayesha Khan"] },
+  "groom": {
+    "name": "Nabeel",
+    "fullName": "Mohd Nabeel",
+    "relation": "Beloved son of",
+    "parents": ["(Late) Mr. Anwar Hussain Ansari", "Mrs. Aaysha Anwar"]
+  },
+  "bride": {
+    "name": "Saniya",
+    "fullName": "Saniya Khan",
+    "relation": "Beloved daughter of",
+    "parents": ["(Late) Mr. Aneequr Rehman", "Mrs. Raziya"]
+  },
   "event": {
     "title": "The Walima",
     "eyebrow": "A celebration of togetherness",
     "description": "With grateful hearts, we look forward to sharing this special evening with the people who mean the most to us. Your presence and duas will make our celebration complete.",
-    "start": "2027-02-14T19:00:00+05:30",
-    "end": "2027-02-14T23:00:00+05:30",
+    "start": "2026-12-15T19:00:00+05:30",
+    "end": "2026-12-15T23:00:00+05:30",
     "timeZone": "Asia/Kolkata",
     "locale": "en-IN",
     "timeLabel": "7:00 PM onwards · IST",
@@ -34,14 +47,34 @@
   "venue": {
     "eyebrow": "We will see you here",
     "title": "A setting for beautiful memories",
-    "name": "The Grand Palace",
-    "room": "The Royal Ballroom",
-    "addressLines": ["Replace with your venue street address", "Your city, state · PIN code"],
-    "mapQuery": "Charminar, Hyderabad, India",
+    "name": "Hotel KD Palace",
+    "room": "",
+    "addressLines": [
+      "10/492, near Society Motors, Mac Robert Gunj, Khalasi Line",
+      "Kanpur, Uttar Pradesh · 208002"
+    ],
+    "latitude": null,
+    "longitude": null,
     "directionsLabel": "Get directions",
-    "note": "Please replace this sample venue and map location in the config before sharing."
+    "note": "Add the venue latitude and longitude in the config to enable directions."
   },
-  "memories": { "eyebrow": "Little moments, forever cherished", "title": "Through your eyes", "description": "The smiles. The happy tears. The moments in between. Soon, this will be a place to share the photos and videos you capture on our special day.", "status": "Our shared album is coming soon" },
-  "footer": { "message": "We cannot wait to celebrate with you.", "signOff": "With love & gratitude", "copyright": "Made for a beautiful beginning" },
-  "theme": { "wine": "#38151e", "wineLight": "#512632", "gold": "#c6a46d", "ivory": "#faf6ee", "ink": "#3b292d", "muted": "#7a6865" }
+  "memories": {
+    "eyebrow": "Little moments, forever cherished",
+    "title": "Through your eyes",
+    "description": "The smiles. The happy tears. The moments in between. Soon, this will be a place to share the photos and videos you capture on our special day.",
+    "status": "Our shared album is coming soon"
+  },
+  "footer": {
+    "message": "We cannot wait to celebrate with you.",
+    "signOff": "With love & gratitude",
+    "copyright": "Made for a beautiful beginning"
+  },
+  "theme": {
+    "wine": "#38151e",
+    "wineLight": "#512632",
+    "gold": "#c6a46d",
+    "ivory": "#faf6ee",
+    "ink": "#3b292d",
+    "muted": "#7a6865"
+  }
 }

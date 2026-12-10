@@ -1,0 +1,27 @@
+# Royal Walima
+
+A responsive React + Vite wedding invitation in burgundy, ivory, and antique gold. Media uploads are intentionally reserved for the next stage.
+
+## Run
+
+```sh
+npm install
+npm run dev
+```
+
+Build with `npm run build`; preview the production output with `npm run preview`.
+
+## Customize
+
+Edit **public/wedding.config.json**. This is loaded at runtime, so the deployed `wedding.config.json` can also be replaced without rebuilding JavaScript.
+
+- Set `isDemo` to `false` once all sample details have been replaced.
+- Update bride/groom names and the `parents` arrays (any number of names).
+- Change hero wording, section titles, navigation labels, venue address, and footer copy.
+- Set `event.start` and `event.end` to ISO timestamps with an explicit UTC offset. Set `timeZone` to an IANA timezone such as `Asia/Kolkata`, and `locale` to the desired date format locale. `timeLabel` is separate display copy: keep it consistent with the actual start time. These settings also power the calendar download.
+- Set `venue.mapQuery` to the full real address or precise latitude/longitude; the sample map location is illustrative. Directions open Google Maps in a new tab.
+- Set `venue.note` to guest information, or an empty string to hide its copy.
+- Change the six `theme` colors to personalize the palette.
+- All guest-facing invitation copy is in the config. Basic accessibility labels and fallback/error messages are in `src/main.jsx`.
+
+Google Fonts are used with local Georgia and sans-serif fallbacks. No guest media is collected or stored yet. The album section is an informational placeholder, not an upload control.

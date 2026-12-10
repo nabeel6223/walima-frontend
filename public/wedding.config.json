@@ -1,0 +1,46 @@
+{
+  "isDemo": true,
+  "siteTitle": "Ayaan & Inaya · Walima",
+  "language": "en",
+  "monogram": "A & I",
+  "navigation": { "celebration": "The celebration", "venue": "The venue", "memories": "Our memories" },
+  "hero": {
+    "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+    "invocation": "In the name of Allah, the Most Gracious, the Most Merciful",
+    "eyebrow": "Together with their families",
+    "invitation": "Joyfully invite you to their Walima",
+    "message": "An evening of love, blessings & beautiful beginnings.",
+    "button": "Explore the celebration"
+  },
+  "groom": { "name": "Ayaan", "fullName": "Ayaan Ahmed", "relation": "Beloved son of", "parents": ["Mr. Imran Ahmed", "Mrs. Sana Ahmed"] },
+  "bride": { "name": "Inaya", "fullName": "Inaya Khan", "relation": "Beloved daughter of", "parents": ["Mr. Farhan Khan", "Mrs. Ayesha Khan"] },
+  "event": {
+    "title": "The Walima",
+    "eyebrow": "A celebration of togetherness",
+    "description": "With grateful hearts, we look forward to sharing this special evening with the people who mean the most to us. Your presence and duas will make our celebration complete.",
+    "start": "2027-02-14T19:00:00+05:30",
+    "end": "2027-02-14T23:00:00+05:30",
+    "timeZone": "Asia/Kolkata",
+    "locale": "en-IN",
+    "timeLabel": "7:00 PM onwards · IST",
+    "calendarLabel": "Save the date",
+    "dateLabel": "The date",
+    "timeHeading": "The evening",
+    "dressCodeLabel": "Dress code",
+    "dressCode": "Celebrate in your festive finest",
+    "calendarDescription": "Join us for our Walima celebration. Your presence and duas mean the world to us."
+  },
+  "venue": {
+    "eyebrow": "We will see you here",
+    "title": "A setting for beautiful memories",
+    "name": "The Grand Palace",
+    "room": "The Royal Ballroom",
+    "addressLines": ["Replace with your venue street address", "Your city, state · PIN code"],
+    "mapQuery": "Charminar, Hyderabad, India",
+    "directionsLabel": "Get directions",
+    "note": "Please replace this sample venue and map location in the config before sharing."
+  },
+  "memories": { "eyebrow": "Little moments, forever cherished", "title": "Through your eyes", "description": "The smiles. The happy tears. The moments in between. Soon, this will be a place to share the photos and videos you capture on our special day.", "status": "Our shared album is coming soon" },
+  "footer": { "message": "We cannot wait to celebrate with you.", "signOff": "With love & gratitude", "copyright": "Made for a beautiful beginning" },
+  "theme": { "wine": "#38151e", "wineLight": "#512632", "gold": "#c6a46d", "ivory": "#faf6ee", "ink": "#3b292d", "muted": "#7a6865" }
+}

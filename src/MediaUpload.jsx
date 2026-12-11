@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { apiUrl } from "./api.js";
 import { whatsappWishUrl } from "./wishes.js";
-import { compressPhoto } from './compress-photo.js';
+import { compressPhoto } from "./compress-photo.js";
 
 const typesByExtension = {
   jpg: "image/jpeg",
@@ -76,9 +76,9 @@ export default function MediaUpload({ copy = {} }) {
   const [dragging, setDragging] = useState(false);
   const [message, setMessage] = useState("");
   const [guest, setGuest] = useState(null);
-  const [guestName, setGuestName] = useState('');
-  const [guestRelation, setGuestRelation] = useState('');
-  const [guestError, setGuestError] = useState('');
+  const [guestName, setGuestName] = useState("");
+  const [guestRelation, setGuestRelation] = useState("");
+  const [guestError, setGuestError] = useState("");
   const [submittingGuest, setSubmittingGuest] = useState(false);
   const formRequest = useRef(null);
   const guestNameRef = useRef(null);
@@ -132,36 +132,58 @@ export default function MediaUpload({ copy = {} }) {
       );
   };
   const available = settings?.available && !connectionError;
-  useEffect(() => { if (guest) uploaderRef.current?.focus(); }, [guest]);
+  useEffect(() => {
+    if (guest) uploaderRef.current?.focus();
+  }, [guest]);
   async function introduce(event) {
     event.preventDefault();
     if (formRequest.current) return;
     const name = guestName.trim();
     const relation = guestRelation.trim();
-    if (!name || name.length > 100 || relation.length > 120 || /[\x00-\x1f\x7f]/.test(name + relation)) {
-      setGuestError(copy.guestForm?.error || 'Please enter your name (up to 100 characters) and keep your relation under 120 characters.');
+    if (
+      !name ||
+      name.length > 100 ||
+      relation.length > 120 ||
+      /[\x00-\x1f\x7f]/.test(name + relation)
+    ) {
+      setGuestError(
+        copy.guestForm?.error ||
+          "Please enter your name (up to 100 characters) and keep your relation under 120 characters.",
+      );
       guestNameRef.current?.focus();
       return;
     }
     if (settings?.codeRequired && !code.trim()) {
-      setGuestError('Please enter the guest upload code.');
+      setGuestError("Please enter the guest upload code.");
       return;
     }
     const controller = new AbortController();
     formRequest.current = controller;
-    setGuestError('');
+    setGuestError("");
     setSubmittingGuest(true);
     try {
-      const response = await fetch(apiUrl('/api/guests'), {
-        method: 'POST', signal: controller.signal,
-        headers: { 'Content-Type': 'application/json', ...(code ? { 'X-Upload-Code': code } : {}) },
+      const response = await fetch(apiUrl("/api/guests"), {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          "Content-Type": "application/json",
+          ...(code ? { "X-Upload-Code": code } : {}),
+        },
         body: JSON.stringify({ name, relation }),
       });
       const result = await response.json().catch(() => null);
-      if (!response.ok || !result?.id || !result?.uploadToken) throw new Error(result?.error || 'We could not save your details. Please try again.');
+      if (!response.ok || !result?.id || !result?.uploadToken)
+        throw new Error(
+          result?.error || "We could not save your details. Please try again.",
+        );
       if (mounted.current) setGuest(result);
     } catch (error) {
-      if (mounted.current && error.name !== 'AbortError') setGuestError(error.message === 'Failed to fetch' ? 'We could not connect. Please try again.' : error.message);
+      if (mounted.current && error.name !== "AbortError")
+        setGuestError(
+          error.message === "Failed to fetch"
+            ? "We could not connect. Please try again."
+            : error.message,
+        );
     } finally {
       formRequest.current = null;
       if (mounted.current) setSubmittingGuest(false);
@@ -246,24 +268,41 @@ export default function MediaUpload({ copy = {} }) {
         try {
           let file = preparedFiles.current.get(item.id);
           if (!file) {
-            update(item.id, { status: 'compressing', progress: 0, error: '' });
+            update(item.id, { status: "compressing", progress: 0, error: "" });
             const controller = new AbortController();
             compressionRequest.current = controller;
-            file = copy.compression?.enabled === false ? item.file : await compressPhoto(item.file, { quality: copy.compression?.quality ?? 0.7, signal: controller.signal });
-            if (stopped.current || !mounted.current) throw new DOMException('Compression cancelled', 'AbortError');
+            file =
+              copy.compression?.enabled === false
+                ? item.file
+                : await compressPhoto(item.file, {
+                    quality: copy.compression?.quality ?? 0.7,
+                    signal: controller.signal,
+                  });
+            if (stopped.current || !mounted.current)
+              throw new DOMException("Compression cancelled", "AbortError");
             preparedFiles.current.set(item.id, file);
           }
-          update(item.id, { status: 'uploading', progress: 0, error: '', uploadSize: file.size, compressed: file !== item.file });
-          await sendFile({ ...item, file, contentType: file.type || item.contentType }, code, guest, requestRef, (progress) =>
-            update(item.id, { progress }),
+          update(item.id, {
+            status: "uploading",
+            progress: 0,
+            error: "",
+            uploadSize: file.size,
+            compressed: file !== item.file,
+          });
+          await sendFile(
+            { ...item, file, contentType: file.type || item.contentType },
+            code,
+            guest,
+            requestRef,
+            (progress) => update(item.id, { progress }),
           );
           update(item.id, { status: "success", progress: 100 });
           preparedFiles.current.delete(item.id);
         } catch (error) {
-          const cancelled = error.cancelled || error.name === 'AbortError';
+          const cancelled = error.cancelled || error.name === "AbortError";
           update(item.id, {
             status: cancelled ? "cancelled" : "error",
-            error: cancelled ? 'Upload cancelled.' : error.message,
+            error: cancelled ? "Upload cancelled." : error.message,
           });
           if (cancelled || [401, 403, 429, 503].includes(error.status)) {
             if (!cancelled && mounted.current) setMessage(error.message);
@@ -282,204 +321,386 @@ export default function MediaUpload({ copy = {} }) {
   const successes = items.filter((item) => item.status === "success").length;
   return (
     <div className="media-upload">
-      <div className="upload-leaderboard-invite"><p>{copy.leaderboardTitle || 'Meet our memory makers'}</p><a href={busy || submittingGuest ? undefined : '/leaderboard'} role="link" aria-disabled={busy || submittingGuest}>{copy.leaderboardLabel || 'View public leaderboard'}</a></div>
-      {!guest ? <form className="guest-introduction" onSubmit={introduce} aria-labelledby="guest-form-title">
-        <span className="guest-form-flower" aria-hidden="true">✧</span>
-        <p className="eyebrow">{copy.guestForm?.eyebrow || 'Before you share your moments'}</p>
-        <h3 id="guest-form-title">{copy.guestForm?.title || 'A Little Introduction, A Lasting Memory'}</h3>
-        <p className="guest-form-subtitle">{copy.guestForm?.subtitle || 'Every memory is more special when we know who shared it. Tell us a little about yourself before adding your moments to our story.'}</p>
-        <div className="guest-form-fields">
-          <div><label htmlFor="guest-name">{copy.guestForm?.nameLabel || 'Your name'} <span aria-hidden="true">*</span></label>
-          <input ref={guestNameRef} id="guest-name" name="guestName" autoComplete="name" required maxLength={100} disabled={submittingGuest} value={guestName} onChange={event => setGuestName(event.target.value)} placeholder={copy.guestForm?.namePlaceholder || 'The name we know and love'} aria-describedby={guestError ? 'guest-form-error' : undefined} aria-invalid={Boolean(guestError)}/></div>
-          <div><label htmlFor="guest-relation">{copy.guestForm?.relationLabel || 'Your relation to Nabeel (optional)'}</label>
-          <input id="guest-relation" name="guestRelation" autoComplete="off" maxLength={120} disabled={submittingGuest} value={guestRelation} onChange={event => setGuestRelation(event.target.value)} placeholder={copy.guestForm?.relationPlaceholder || 'A friend, cousin, colleague…'}/></div>
-        </div>
-        {settings?.codeRequired && <div className="upload-code"><label htmlFor="introduction-code">{copy.codeLabel || 'Guest upload code'}</label><input id="introduction-code" type="password" autoComplete="off" value={code} onChange={event => setCode(event.target.value)} disabled={submittingGuest} required maxLength={128}/></div>}
-        {(!settings?.formAvailable || connectionError) && <div className="upload-notice" role="status"><p>{!settings && !connectionError ? 'Preparing your introduction…' : 'We cannot save your details right now. Please try again soon.'}</p>{(settings || connectionError) && <button type="button" className="upload-text-button" onClick={() => { setSettings(null); setAttempt(value => value + 1); }}>{copy.retryConnection || 'Try again'}</button>}</div>}
-        {guestError && <p className="upload-error" id="guest-form-error" role="alert">{guestError}</p>}
-        <button className="button wine" type="submit" disabled={submittingGuest || !settings?.formAvailable || connectionError}>{submittingGuest ? (copy.guestForm?.savingLabel || 'Saving your introduction…') : (copy.guestForm?.continueLabel || 'Continue to share memories')}</button>
-        <p className="guest-form-note">{copy.guestForm?.privacy || 'Your name and upload count will appear on the public leaderboard. Your relation and files stay private.'}</p>
-      </form> : <>
-      <div className="guest-greeting"><div><p className="eyebrow">{copy.guestForm?.greeting || 'So lovely to have you here'}</p><h3>{guest.name}</h3>{guest.relation && <p>{guest.relation}</p>}</div><button type="button" className="upload-text-button" disabled={busy} onClick={() => { setGuest(null); setTimeout(() => guestNameRef.current?.focus(), 0); }}>{copy.guestForm?.editLabel || 'Edit details'}</button></div>
-      <div ref={uploaderRef} tabIndex={-1} className="guest-upload-stage" aria-label="Share your photos and videos">
-      {(!available || connectionError) && (
-        <div className="upload-notice" role="status">
-          <p>
-            {connectionError
-              ? "We could not connect to the shared album."
-              : settings
-                ? copy.unavailable ||
-                  "Our album is being prepared. Please try again soon."
-                : "Preparing the shared album…"}
+      <div className="upload-leaderboard-invite">
+        <p>{copy.leaderboardTitle || "Meet our memory makers"}</p>
+        <a
+          href={busy || submittingGuest ? undefined : "/leaderboard"}
+          role="link"
+          aria-disabled={busy || submittingGuest}
+        >
+          {copy.leaderboardLabel || "View public leaderboard"}
+        </a>
+      </div>
+      {!guest ? (
+        <form
+          className="guest-introduction"
+          onSubmit={introduce}
+          aria-labelledby="guest-form-title"
+        >
+          <span className="guest-form-flower" aria-hidden="true">
+            ✧
+          </span>
+          <p className="eyebrow">
+            {copy.guestForm?.eyebrow || "Before you share your moments"}
           </p>
-          {(settings || connectionError) && (
+          <h3 id="guest-form-title">
+            {copy.guestForm?.title || "A Little Introduction, A Lasting Memory"}
+          </h3>
+          <p className="guest-form-subtitle">
+            {copy.guestForm?.subtitle ||
+              "Every memory is more special when we know who shared it. Tell us a little about yourself before adding your moments to our story."}
+          </p>
+          <div className="guest-form-fields">
+            <div>
+              <label htmlFor="guest-name">
+                {copy.guestForm?.nameLabel || "Your name"}{" "}
+                <span aria-hidden="true">*</span>
+              </label>
+              <input
+                ref={guestNameRef}
+                id="guest-name"
+                name="guestName"
+                autoComplete="name"
+                required
+                maxLength={100}
+                disabled={submittingGuest}
+                value={guestName}
+                onChange={(event) => setGuestName(event.target.value)}
+                placeholder={
+                  copy.guestForm?.namePlaceholder || "The name we know and love"
+                }
+                aria-describedby={guestError ? "guest-form-error" : undefined}
+                aria-invalid={Boolean(guestError)}
+              />
+            </div>
+            <div>
+              <label htmlFor="guest-relation">
+                {copy.guestForm?.relationLabel ||
+                  "Your relation to Nabeel (optional)"}
+              </label>
+              <input
+                id="guest-relation"
+                name="guestRelation"
+                autoComplete="off"
+                maxLength={120}
+                disabled={submittingGuest}
+                value={guestRelation}
+                onChange={(event) => setGuestRelation(event.target.value)}
+                placeholder={
+                  copy.guestForm?.relationPlaceholder ||
+                  "A friend, cousin, colleague…"
+                }
+              />
+            </div>
+          </div>
+          {settings?.codeRequired && (
+            <div className="upload-code">
+              <label htmlFor="introduction-code">
+                {copy.codeLabel || "Guest upload code"}
+              </label>
+              <input
+                id="introduction-code"
+                type="password"
+                autoComplete="off"
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+                disabled={submittingGuest}
+                required
+                maxLength={128}
+              />
+            </div>
+          )}
+          {(!settings?.formAvailable || connectionError) && (
+            <div className="upload-notice" role="status">
+              <p>
+                {!settings && !connectionError
+                  ? "Preparing your introduction…"
+                  : "We cannot save your details right now. Please try again soon."}
+              </p>
+              {(settings || connectionError) && (
+                <button
+                  type="button"
+                  className="upload-text-button"
+                  onClick={() => {
+                    setSettings(null);
+                    setAttempt((value) => value + 1);
+                  }}
+                >
+                  {copy.retryConnection || "Try again"}
+                </button>
+              )}
+            </div>
+          )}
+          {guestError && (
+            <p className="upload-error" id="guest-form-error" role="alert">
+              {guestError}
+            </p>
+          )}
+          <button
+            className="button wine"
+            type="submit"
+            disabled={
+              submittingGuest || !settings?.formAvailable || connectionError
+            }
+          >
+            {submittingGuest
+              ? copy.guestForm?.savingLabel || "Saving your introduction…"
+              : copy.guestForm?.continueLabel || "Continue to share memories"}
+          </button>
+          <p className="guest-form-note">
+            {copy.guestForm?.privacy ||
+              "Your name and upload count will appear on the public leaderboard. Your relation and files stay private."}
+          </p>
+        </form>
+      ) : (
+        <>
+          <div className="guest-greeting">
+            <div>
+              <p className="eyebrow">
+                {copy.guestForm?.greeting || "So lovely to have you here"}
+              </p>
+              <h3>{guest.name}</h3>
+              {guest.relation && <p>{guest.relation}</p>}
+            </div>
             <button
+              type="button"
               className="upload-text-button"
+              disabled={busy}
               onClick={() => {
-                setSettings(null);
-                setAttempt((value) => value + 1);
+                setGuest(null);
+                setTimeout(() => guestNameRef.current?.focus(), 0);
               }}
             >
-              {copy.retryConnection || "Try again"}
+              {copy.guestForm?.editLabel || "Edit details"}
             </button>
-          )}
-        </div>
-      )}
-      <div
-        className={`upload-dropzone${dragging ? " dragging" : ""}${!available ? " unavailable" : ""}`}
-        onDragOver={(event) => {
-          event.preventDefault();
-          if (!busy && available) setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setDragging(false);
-          selectFiles([...event.dataTransfer.files]);
-        }}
-      >
-        <input
-          id="guest-media"
-          className="upload-input"
-          type="file"
-          multiple
-          accept=".jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.mp4,.mov,.webm"
-          disabled={busy || !available}
-          onChange={(event) => {
-            selectFiles([...event.target.files]);
-            event.target.value = "";
-          }}
-        />
-        <label htmlFor="guest-media">
-          <span className="upload-plus" aria-hidden="true">
-            +
-          </span>
-          <strong>{copy.chooseLabel || "Choose photos & videos"}</strong>
-          <span>{copy.dropLabel || "or drop your favourite moments here"}</span>
-        </label>
-        <p className="upload-help">
-          JPG, PNG, WebP, GIF, HEIC, MP4, MOV & WebM
-          {settings
-            ? ` · File size limit: ${formatSize(settings.maxFileSizeBytes)} · ${settings.maxFiles} files at a time`
-            : ""}
-        </p>
-        {copy.compression?.enabled !== false && <p className="upload-help">{copy.compression?.hint || 'Photos are optimized at 70% quality when supported. Videos and animated images keep their original format.'}</p>}
-      </div>
-      {settings?.codeRequired && (
-        <div className="upload-code">
-          <label htmlFor="upload-code">
-            {copy.codeLabel || "Guest upload code"}
-          </label>
-          <input
-            id="upload-code"
-            type="password"
-            autoComplete="off"
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-            disabled={busy}
-            maxLength={128}
-          />
-        </div>
-      )}
-      {message && (
-        <p className="upload-error" role="alert">
-          {message}
-        </p>
-      )}
-      {items.length > 0 && (
-        <>
-          <ul className="upload-queue" aria-label="Selected memories">
-            {items.map((item) => (
-              <li key={item.id} className={`upload-item ${item.status}`}>
-                {item.preview ? (
-                  <img src={item.preview} alt="" className="upload-thumbnail" />
-                ) : (
-                  <span
-                    className="upload-thumbnail file-symbol"
-                    aria-hidden="true"
+          </div>
+          <div
+            ref={uploaderRef}
+            tabIndex={-1}
+            className="guest-upload-stage"
+            aria-label="Share your photos and videos"
+          >
+            {(!available || connectionError) && (
+              <div className="upload-notice" role="status">
+                <p>
+                  {connectionError
+                    ? "We could not connect to the shared album."
+                    : settings
+                      ? copy.unavailable ||
+                        "Our album is being prepared. Please try again soon."
+                      : "Preparing the shared album…"}
+                </p>
+                {(settings || connectionError) && (
+                  <button
+                    className="upload-text-button"
+                    onClick={() => {
+                      setSettings(null);
+                      setAttempt((value) => value + 1);
+                    }}
                   >
-                    {item.contentType.startsWith("video/") ? "▶" : "▧"}
-                  </span>
+                    {copy.retryConnection || "Try again"}
+                  </button>
                 )}
-                <div className="upload-file-info">
-                  <strong title={item.file.name}>{item.file.name}</strong>
-                  <span>
-                    {item.compressed ? `${formatSize(item.file.size)} → ${formatSize(item.uploadSize)}` : formatSize(item.file.size)} ·{" "}
-                    {item.status === "ready"
-                      ? "Ready to share"
-                      : item.status === 'compressing' ? 'Optimizing your photo…'
-                      : item.status === "uploading"
-                        ? item.progress >= 99
-                          ? "Saving your memory…"
-                          : `Uploading ${item.progress}%`
-                        : item.status === "success"
-                          ? "Saved with love"
-                          : item.error}
-                  </span>
-                  {item.status === "uploading" && (
-                    <progress
-                      max="100"
-                      value={item.progress}
-                      aria-label={`Upload progress for ${item.file.name}`}
-                    />
-                  )}
-                </div>
-                <button
-                  className="upload-remove"
-                  aria-label={`Remove ${item.file.name} from selection`}
-                  disabled={busy}
-                  onClick={() => remove(item.id)}
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="upload-actions">
-            {busy ? (
-              <button
-                className="button outline"
-                onClick={() => {
-                  stopped.current = true;
-                  compressionRequest.current?.abort();
-                  requestRef.current?.abort();
-                }}
-              >
-                {copy.cancelLabel || "Cancel uploads"}
-              </button>
-            ) : (
-              pending > 0 && (
-                <button
-                  className="button wine"
-                  onClick={upload}
-                  disabled={!available}
-                >
-                  {items.some((item) =>
-                    ["error", "cancelled"].includes(item.status),
-                  )
-                    ? copy.retryLabel || "Retry remaining files"
-                    : copy.uploadLabel || "Share your memories"}
-                </button>
-              )
+              </div>
             )}
-            <p role="status" aria-live="polite">
-              {successes > 0
-                ? `${successes} of ${items.length} memories saved. ${successes === items.length ? copy.thankYou || "Thank you for being part of our story." : ""}`
-                : ""}
+            <div
+              className={`upload-dropzone${dragging ? " dragging" : ""}${!available ? " unavailable" : ""}`}
+              onDragOver={(event) => {
+                event.preventDefault();
+                if (!busy && available) setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragging(false);
+                selectFiles([...event.dataTransfer.files]);
+              }}
+            >
+              <input
+                id="guest-media"
+                className="upload-input"
+                type="file"
+                multiple
+                accept=".jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.mp4,.mov,.webm"
+                disabled={busy || !available}
+                onChange={(event) => {
+                  selectFiles([...event.target.files]);
+                  event.target.value = "";
+                }}
+              />
+              <label htmlFor="guest-media">
+                <span className="upload-plus" aria-hidden="true">
+                  +
+                </span>
+                <strong>{copy.chooseLabel || "Choose photos & videos"}</strong>
+                <span>
+                  {copy.dropLabel || "or drop your favourite moments here"}
+                </span>
+
+                <p className="upload-help">
+                  JPG, PNG, WebP, GIF, HEIC, MP4, MOV & WebM
+                  {settings
+                    ? ` · File size limit: ${formatSize(settings.maxFileSizeBytes)} · ${settings.maxFiles} files at a time`
+                    : ""}
+                </p>
+                {copy.compression?.enabled !== false && (
+                  <p className="upload-help">
+                    {copy.compression?.hint ||
+                      "Photos are optimized at 70% quality when supported. Videos and animated images keep their original format."}
+                  </p>
+                )}
+              </label>
+            </div>
+            {settings?.codeRequired && (
+              <div className="upload-code">
+                <label htmlFor="upload-code">
+                  {copy.codeLabel || "Guest upload code"}
+                </label>
+                <input
+                  id="upload-code"
+                  type="password"
+                  autoComplete="off"
+                  value={code}
+                  onChange={(event) => setCode(event.target.value)}
+                  disabled={busy}
+                  maxLength={128}
+                />
+              </div>
+            )}
+            {message && (
+              <p className="upload-error" role="alert">
+                {message}
+              </p>
+            )}
+            {items.length > 0 && (
+              <>
+                <ul className="upload-queue" aria-label="Selected memories">
+                  {items.map((item) => (
+                    <li key={item.id} className={`upload-item ${item.status}`}>
+                      {item.preview ? (
+                        <img
+                          src={item.preview}
+                          alt=""
+                          className="upload-thumbnail"
+                        />
+                      ) : (
+                        <span
+                          className="upload-thumbnail file-symbol"
+                          aria-hidden="true"
+                        >
+                          {item.contentType.startsWith("video/") ? "▶" : "▧"}
+                        </span>
+                      )}
+                      <div className="upload-file-info">
+                        <strong title={item.file.name}>{item.file.name}</strong>
+                        <span>
+                          {item.compressed
+                            ? `${formatSize(item.file.size)} → ${formatSize(item.uploadSize)}`
+                            : formatSize(item.file.size)}{" "}
+                          ·{" "}
+                          {item.status === "ready"
+                            ? "Ready to share"
+                            : item.status === "compressing"
+                              ? "Optimizing your photo…"
+                              : item.status === "uploading"
+                                ? item.progress >= 99
+                                  ? "Saving your memory…"
+                                  : `Uploading ${item.progress}%`
+                                : item.status === "success"
+                                  ? "Saved with love"
+                                  : item.error}
+                        </span>
+                        {item.status === "uploading" && (
+                          <progress
+                            max="100"
+                            value={item.progress}
+                            aria-label={`Upload progress for ${item.file.name}`}
+                          />
+                        )}
+                      </div>
+                      <button
+                        className="upload-remove"
+                        aria-label={`Remove ${item.file.name} from selection`}
+                        disabled={busy}
+                        onClick={() => remove(item.id)}
+                      >
+                        ×
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <div className="upload-actions">
+                  {busy ? (
+                    <button
+                      className="button outline"
+                      onClick={() => {
+                        stopped.current = true;
+                        compressionRequest.current?.abort();
+                        requestRef.current?.abort();
+                      }}
+                    >
+                      {copy.cancelLabel || "Cancel uploads"}
+                    </button>
+                  ) : (
+                    pending > 0 && (
+                      <button
+                        className="button wine"
+                        onClick={upload}
+                        disabled={!available}
+                      >
+                        {items.some((item) =>
+                          ["error", "cancelled"].includes(item.status),
+                        )
+                          ? copy.retryLabel || "Retry remaining files"
+                          : copy.uploadLabel || "Share your memories"}
+                      </button>
+                    )
+                  )}
+                  <p role="status" aria-live="polite">
+                    {successes > 0
+                      ? `${successes} of ${items.length} memories saved. ${successes === items.length ? copy.thankYou || "Thank you for being part of our story." : ""}`
+                      : ""}
+                  </p>
+                </div>
+              </>
+            )}
+            <p className="upload-privacy">
+              {copy.privacy ||
+                "Your name and completed-upload count are public on the leaderboard. Photos, videos and your relation stay private. Please share only media you have permission to upload."}
             </p>
           </div>
         </>
       )}
-      <p className="upload-privacy">
-        {copy.privacy ||
-          "Your name and completed-upload count are public on the leaderboard. Photos, videos and your relation stay private. Please share only media you have permission to upload."}
-      </p>
-      </div></>}
       <aside className="personal-wishes" aria-labelledby="wishes-title">
-        <span className="wishes-heart" aria-hidden="true">♡</span>
-        <div><h3 id="wishes-title">{copy.wishes?.title || 'A wish, just between us'}</h3><p>{copy.wishes?.subtitle || 'Some blessings deserve a personal touch. Send your love and duas on WhatsApp.'}</p>
-        <a className="wishes-link" href={wishUrl || undefined} role="link" aria-disabled={!wishUrl} target="_blank" rel="noopener noreferrer">{copy.wishes?.buttonLabel || 'Want to send personal wishes?'}</a>
-        <small>{copy.wishes?.phoneNumber ? (copy.wishes?.directHint || 'Opens WhatsApp with a message you can make your own.') : (copy.wishes?.pickerHint || 'Choose a recipient in WhatsApp and add your personal wishes.')}</small></div>
+        <span className="wishes-heart" aria-hidden="true">
+          ♡
+        </span>
+        <div>
+          <h3 id="wishes-title">
+            {copy.wishes?.title || "A wish, just between us"}
+          </h3>
+          <p>
+            {copy.wishes?.subtitle ||
+              "Some blessings deserve a personal touch. Send your love and duas on WhatsApp."}
+          </p>
+          <a
+            className="wishes-link"
+            href={wishUrl || undefined}
+            role="link"
+            aria-disabled={!wishUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {copy.wishes?.buttonLabel || "Want to send personal wishes?"}
+          </a>
+          <small>
+            {copy.wishes?.phoneNumber
+              ? copy.wishes?.directHint ||
+                "Opens WhatsApp with a message you can make your own."
+              : copy.wishes?.pickerHint ||
+                "Choose a recipient in WhatsApp and add your personal wishes."}
+          </small>
+        </div>
       </aside>
     </div>
   );

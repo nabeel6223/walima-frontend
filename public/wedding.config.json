@@ -100,7 +100,7 @@
     },
     "chooseLabel": "Click to upload photos & videos",
     "dropLabel": "or drop your favourite moments here",
-    "uploadLabel": "Share your memories",
+    "autoUploadHint": "Uploads start automatically when you add files.",
     "retryLabel": "Retry remaining files",
     "cancelLabel": "Cancel uploads",
     "codeLabel": "Guest upload code",

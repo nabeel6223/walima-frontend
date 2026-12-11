@@ -85,6 +85,7 @@ export default function MediaUpload({ copy = {} }) {
   const uploaderRef = useRef(null);
   const wishUrl = whatsappWishUrl(copy.wishes);
   const requestRef = useRef(null);
+  const uploading = useRef(false);
   const stopped = useRef(false);
   const mounted = useRef(true);
   const previews = useRef(new Set());
@@ -190,7 +191,7 @@ export default function MediaUpload({ copy = {} }) {
     }
   }
   function selectFiles(files) {
-    if (busy || !available || !guest) return;
+    if (uploading.current || busy || !available || !guest) return;
     const next = [];
     const errors = [];
     for (const file of files) {
@@ -243,6 +244,8 @@ export default function MediaUpload({ copy = {} }) {
     }
     setItems((previous) => [...previous, ...next]);
     setMessage(errors.join(" "));
+    // Pass the newly accepted files directly; React state has not committed yet.
+    if (next.length) void upload(next, { clearMessage: false });
   }
   function remove(id) {
     preparedFiles.current.delete(id);
@@ -253,17 +256,21 @@ export default function MediaUpload({ copy = {} }) {
     }
     setItems((previous) => previous.filter((entry) => entry.id !== id));
   }
-  async function upload() {
-    if (busy || !available || !guest) return;
+  async function upload(
+    batch = items.filter((entry) => entry.status !== "success"),
+    { clearMessage = true } = {},
+  ) {
+    if (uploading.current || busy || !available || !guest || !batch.length) return;
     if (settings.codeRequired && !code.trim()) {
       setMessage("Please enter the guest upload code.");
       return;
     }
     stopped.current = false;
+    uploading.current = true;
     setBusy(true);
-    setMessage("");
+    if (clearMessage) setMessage("");
     try {
-      for (const item of items.filter((entry) => entry.status !== "success")) {
+      for (const item of batch) {
         if (stopped.current) break;
         try {
           let file = preparedFiles.current.get(item.id);
@@ -314,6 +321,7 @@ export default function MediaUpload({ copy = {} }) {
         }
       }
     } finally {
+      uploading.current = false;
       if (mounted.current) setBusy(false);
     }
   }
@@ -536,6 +544,9 @@ export default function MediaUpload({ copy = {} }) {
                 <span>
                   {copy.dropLabel || "or drop your favourite moments here"}
                 </span>
+                <p className="upload-help">
+                  {copy.autoUploadHint || "Uploads start automatically when you add files."}
+                </p>
 
                 <p className="upload-help">
                   JPG, PNG, WebP, GIF, HEIC, MP4, MOV & WebM
@@ -599,7 +610,7 @@ export default function MediaUpload({ copy = {} }) {
                             : formatSize(item.file.size)}{" "}
                           ·{" "}
                           {item.status === "ready"
-                            ? "Ready to share"
+                            ? "Queued for upload"
                             : item.status === "compressing"
                               ? "Optimizing your photo…"
                               : item.status === "uploading"
@@ -645,14 +656,10 @@ export default function MediaUpload({ copy = {} }) {
                     pending > 0 && (
                       <button
                         className="button wine"
-                        onClick={upload}
+                        onClick={() => upload()}
                         disabled={!available}
                       >
-                        {items.some((item) =>
-                          ["error", "cancelled"].includes(item.status),
-                        )
-                          ? copy.retryLabel || "Retry remaining files"
-                          : copy.uploadLabel || "Share your memories"}
+                        {copy.retryLabel || "Retry remaining files"}
                       </button>
                     )
                   )}

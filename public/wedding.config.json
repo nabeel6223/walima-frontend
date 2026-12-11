@@ -6,7 +6,7 @@
   "navigation": {
     "celebration": "The celebration",
     "venue": "The venue",
-    "memories": "Our memories"
+    "memories": "Upload memories"
   },
   "hero": {
     "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
@@ -14,7 +14,11 @@
     "eyebrow": "Together with their families",
     "invitation": "Joyfully invite you to their Walima",
     "message": "An evening of love, blessings & beautiful beginnings.",
-    "button": "Explore the celebration"
+    "button": "Explore the celebration",
+    "uploadTitle": "Captured a beautiful moment? Share it with us.",
+    "uploadButton": "Upload photos & videos",
+    "uploadHint": "No sign-up needed · Photos and videos welcome",
+    "stickyUploadLabel": "Upload memories"
   },
   "groom": {
     "name": "Nabeel",
@@ -53,18 +57,71 @@
       "10/492, near Society Motors, Mac Robert Gunj, Khalasi Line",
       "Kanpur, Uttar Pradesh · 208002"
     ],
-    "latitude": null,
-    "longitude": null,
+    "mapQuery": "Hotel KD Palace, 10/492, near Society Motors, Mac Robert Gunj, Khalasi Line, Kanpur, Uttar Pradesh 208002",
     "directionsLabel": "Get directions",
-    "note": "Add the venue latitude and longitude in the config to enable directions."
+    "note": ""
   },
   "memories": {
-    "eyebrow": "Little moments, forever cherished",
-    "title": "Through your eyes",
-    "description": "The smiles. The happy tears. The moments in between. Soon, this will be a place to share the photos and videos you capture on our special day.",
-    "status": "Our shared album is coming soon"
+    "eyebrow": "Our day, through your eyes",
+    "title": "Share your photos & videos",
+    "detailsLink": "View wedding details",
+    "description": "The smiles. The happy tears. The moments in between. Share the photos and videos you capture on our special day."
+  },
+  "uploads": {
+    "leaderboardTitle": "Meet our memory makers",
+    "leaderboardLabel": "View public leaderboard",
+    "compression": {
+      "enabled": true,
+      "quality": 0.7,
+      "hint": "Photos are optimized at 70% quality when supported. Videos and animated images keep their original format."
+    },
+    "guestForm": {
+      "eyebrow": "Before you share your moments",
+      "title": "A Little Introduction, A Lasting Memory",
+      "subtitle": "Every memory is more special when we know who shared it. Tell us a little about yourself before adding your moments to our story.",
+      "nameLabel": "Your name",
+      "namePlaceholder": "The name we know and love",
+      "relationLabel": "Your relation to Nabeel (optional)",
+      "relationPlaceholder": "A friend, cousin, colleague…",
+      "continueLabel": "Continue to share memories",
+      "savingLabel": "Saving your introduction…",
+      "greeting": "So lovely to have you here",
+      "editLabel": "Edit details",
+      "privacy": "Your name and upload count will appear on the public leaderboard. Your relation and files stay private."
+    },
+    "wishes": {
+      "title": "A wish, just between us",
+      "subtitle": "Some blessings deserve a personal touch. Send your love and duas on WhatsApp.",
+      "buttonLabel": "Want to send personal wishes?",
+      "phoneNumber": "",
+      "message": "Heartfelt wishes for your beautiful new beginning, Nabeel & Saniya! May your life together be filled with love, happiness and endless blessings.",
+      "pickerHint": "Choose a recipient in WhatsApp and add your personal wishes.",
+      "directHint": "Opens WhatsApp with a message you can make your own."
+    },
+    "chooseLabel": "Choose photos & videos",
+    "dropLabel": "or drop your favourite moments here",
+    "uploadLabel": "Share your memories",
+    "retryLabel": "Retry remaining files",
+    "cancelLabel": "Cancel uploads",
+    "codeLabel": "Guest upload code",
+    "unavailable": "Our album is being prepared. Please try again soon.",
+    "retryConnection": "Try again",
+    "thankYou": "Thank you for being part of our story.",
+    "privacy": "Your name and completed-upload count are public on the leaderboard. Photos, videos and your relation stay private. Please share only media you have permission to upload."
+  },
+  "publicLeaderboard": {
+    "eyebrow": "Our memory makers",
+    "title": "Every memory counts",
+    "subtitle": "A little thank-you to everyone capturing our beautiful beginning.",
+    "nameLabel": "Shared by",
+    "countLabel": "Files uploaded",
+    "backLabel": "Back to sharing memories",
+    "uploadLabel": "Share your moments",
+    "refreshLabel": "Refresh leaderboard",
+    "note": "Completed uploads only. Your photos, videos and relation remain private."
   },
   "footer": {
+    "adminLinkLabel": "Admin login",
     "message": "We cannot wait to celebrate with you.",
     "signOff": "With love & gratitude",
     "copyright": "Made for a beautiful beginning"

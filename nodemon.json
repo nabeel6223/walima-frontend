@@ -1,0 +1,7 @@
+{
+  "watch": [".env", "package.json", "nodemon.json", "vite.config.js", "public/wedding.config.json"],
+  "ext": "json,js,mjs,cjs,ts,env",
+  "ignore": ["node_modules/**", "dist/**", ".git/**"],
+  "delay": 300,
+  "exec": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --strictPort"
+}

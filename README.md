@@ -48,7 +48,7 @@ The dashboard has uploader and inclusive IST date filters, completed-upload tota
 
 ## Customize
 
-After the introduction is saved, choosing or dropping valid files immediately starts the upload queue; there is no separate Share button. Supported photos are optimized first, then files upload sequentially. Cancellation pauses the remaining batch, and failures or cancelled files can be restarted with Retry remaining files. Adding another batch starts only those new files, without silently retrying earlier failures. Duplicate/rejected files do not trigger uploads. Customize the explanatory copy with `uploads.autoUploadHint`.
+After the introduction is saved, choosing or dropping valid files adds them to the selection without starting uploads. Guests press Share your memories to start photo optimization and sequential uploads. They can remove files before sharing, cancel active uploads, and retry remaining files without re-uploading successful items. Customize the button with `uploads.uploadLabel`.
 
 Photo compression is enabled under `uploads.compression` with `quality: 0.7`. Before sending supported still JPEG/PNG/WebP images, the browser attempts encoding at 70% quality, retaining pixel dimensions and using the smaller result only. JPEG stays JPEG; PNG/WebP uses WebP to retain transparency. The filename and MIME type sent to the backend match the encoded file. The queue shows an optimizing state and original → upload size when reduced. Prepared files are reused on retry to avoid repeated lossy encoding. Guests' original files are never modified.
 

@@ -244,8 +244,6 @@ export default function MediaUpload({ copy = {} }) {
     }
     setItems((previous) => [...previous, ...next]);
     setMessage(errors.join(" "));
-    // Pass the newly accepted files directly; React state has not committed yet.
-    if (next.length) void upload(next, { clearMessage: false });
   }
   function remove(id) {
     preparedFiles.current.delete(id);
@@ -256,10 +254,8 @@ export default function MediaUpload({ copy = {} }) {
     }
     setItems((previous) => previous.filter((entry) => entry.id !== id));
   }
-  async function upload(
-    batch = items.filter((entry) => entry.status !== "success"),
-    { clearMessage = true } = {},
-  ) {
+  async function upload() {
+    const batch = items.filter((entry) => entry.status !== "success");
     if (uploading.current || busy || !available || !guest || !batch.length) return;
     if (settings.codeRequired && !code.trim()) {
       setMessage("Please enter the guest upload code.");
@@ -268,7 +264,7 @@ export default function MediaUpload({ copy = {} }) {
     stopped.current = false;
     uploading.current = true;
     setBusy(true);
-    if (clearMessage) setMessage("");
+    setMessage("");
     try {
       for (const item of batch) {
         if (stopped.current) break;
@@ -544,9 +540,6 @@ export default function MediaUpload({ copy = {} }) {
                 <span>
                   {copy.dropLabel || "or drop your favourite moments here"}
                 </span>
-                <p className="upload-help">
-                  {copy.autoUploadHint || "Uploads start automatically when you add files."}
-                </p>
 
                 <p className="upload-help">
                   JPG, PNG, WebP, GIF, HEIC, MP4, MOV & WebM
@@ -610,7 +603,7 @@ export default function MediaUpload({ copy = {} }) {
                             : formatSize(item.file.size)}{" "}
                           ·{" "}
                           {item.status === "ready"
-                            ? "Queued for upload"
+                            ? "Ready to share"
                             : item.status === "compressing"
                               ? "Optimizing your photo…"
                               : item.status === "uploading"
@@ -659,7 +652,11 @@ export default function MediaUpload({ copy = {} }) {
                         onClick={() => upload()}
                         disabled={!available}
                       >
-                        {copy.retryLabel || "Retry remaining files"}
+                        {items.some((item) =>
+                          ["error", "cancelled"].includes(item.status),
+                        )
+                          ? copy.retryLabel || "Retry remaining files"
+                          : copy.uploadLabel || "Share your memories"}
                       </button>
                     )
                   )}

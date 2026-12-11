@@ -98,9 +98,9 @@
       "pickerHint": "Choose a recipient in WhatsApp and add your personal wishes.",
       "directHint": "Opens WhatsApp with a message you can make your own."
     },
-    "chooseLabel": "Click to upload photos & videos",
+    "chooseLabel": "Select photos & videos",
     "dropLabel": "or drop your favourite moments here",
-    "autoUploadHint": "Uploads start automatically when you add files.",
+    "uploadLabel": "Upload",
     "retryLabel": "Retry remaining files",
     "cancelLabel": "Cancel uploads",
     "codeLabel": "Guest upload code",
